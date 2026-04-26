@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Championnat eFootball™</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Russo+One&family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --gold: #FFD700;
+    --gold2: #FFA500;
+    --green: #00FF87;
+    --dark: #050A0E;
+    --dark2: #0A1520;
+    --red: #FF3030;
+    --white: #F0F4F8;
+    --blue: #0099FF;
+  }
+
+  body {
+    background: var(--dark);
+    color: var(--white);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* === ANIMATED BG === */
+  .bg-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(0,153,255,0.18) 0%, transparent 70%),
+      radial-gradient(ellipse 60% 40% at 90% 80%, rgba(255,215,0,0.10) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 5% 90%, rgba(0,255,135,0.08) 0%, transparent 60%),
+      linear-gradient(180deg, #050A0E 0%, #0A1520 60%, #050A0E 100%);
+  }
+
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    background-image:
+      linear-gradient(rgba(0,153,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,153,255,0.04) 1px, transparent 1px);
+    background-size: 50px 50px;
+    animation: gridMove 20s linear infinite;
+  }
+
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(50px); }
+  }
+
+  .particles {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    animation: float linear infinite;
+    opacity: 0;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 1; }
+    90% { opacity: 0.6; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  /* === MAIN WRAPPER === */
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* === HEADER STRIPE === */
+  .top-stripe {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: linear-gradient(90deg, var(--blue), rgba(0,153,255,0.3));
+    border-radius: 4px 4px 0 0;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.85);
+    animation: slideIn 0.6s ease both;
+  }
+
+  @keyframes slideIn {
+    from { transform: translateX(-40px); opacity: 0; }
+    to { transform: translateX(0); opacity: 1; }
+  }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: var(--green);
+    border-radius: 50%;
+    margin-right: 8px;
+    animation: pulse 1.5s infinite;
+    box-shadow: 0 0 8px var(--green);
+  }
+
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.4); opacity: 0.6; }
+  }
+
+  /* === HERO BANNER === */
+  .hero {
+    background: linear-gradient(135deg, #0A1520 0%, #0D1F35 50%, #0A1520 100%);
+    border: 1px solid rgba(0,153,255,0.3);
+    border-top: none;
+    border-bottom: 3px solid var(--gold);
+    padding: 40px 30px 36px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.7s ease 0.2s both;
+  }
+
+  @keyframes fadeUp {
+    from { transform: translateY(30px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: conic-gradient(from 0deg at 50% 50%, transparent 0deg, rgba(255,215,0,0.03) 60deg, transparent 120deg);
+    animation: spin 15s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  .hero-badge {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--gold2), var(--gold));
+    color: var(--dark);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 11px;
+    letter-spacing: 4px;
+    padding: 5px 18px;
+    border-radius: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .hero-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(54px, 12vw, 110px);
+    line-height: 0.9;
+    letter-spacing: 4px;
+    background: linear-gradient(180deg, #ffffff 0%, #ccddff 40%, var(--gold) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    text-shadow: none;
+    position: relative;
+  }
+
+  .hero-sub {
+    font-family: 'Russo One', sans-serif;
+    font-size: clamp(18px, 4vw, 30px);
+    letter-spacing: 8px;
+    color: var(--gold);
+    margin-top: 4px;
+    text-transform: uppercase;
+  }
+
+  .hero-year {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(70px, 18vw, 160px);
+    line-height: 0.85;
+    color: rgba(255,255,255,0.04);
+    letter-spacing: 10px;
+    position: absolute;
+    bottom: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .hero-tagline {
+    margin-top: 18px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.55);
+    text-transform: uppercase;
+  }
+
+  /* === ADMISSION BADGE === */
+  .admission-wrap {
+    display: flex;
+    justify-content: center;
+    margin: 28px 0;
+    animation: fadeUp 0.7s ease 0.4s both;
+  }
+
+  .admission-box {
+    background: linear-gradient(135deg, #1a0a00, #2a1500);
+    border: 2px solid var(--gold);
+    border-radius: 12px;
+    padding: 20px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 0 40px rgba(255,165,0,0.25), inset 0 0 30px rgba(255,215,0,0.05);
+  }
+
+  .admission-box::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(255,215,0,0.05) 0%, transparent 50%);
+  }
+
+  .admission-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 4px;
+    color: rgba(255,215,0,0.7);
+    text-transform: uppercase;
+    margin-bottom: 6px;
+  }
+
+  .admission-price {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 72px;
+    line-height: 1;
+    color: var(--gold);
+    text-shadow: 0 0 30px rgba(255,165,0,0.5);
+    letter-spacing: 2px;
+  }
+
+  .admission-currency {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 16px;
+    letter-spacing: 3px;
+    color: var(--gold2);
+    font-weight: 600;
+    text-transform: uppercase;
+    margin-top: 2px;
+  }
+
+  .admission-note {
+    font-size: 11px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 8px;
+    letter-spacing: 1px;
+  }
+
+  /* === INFO GRID === */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 28px;
+    animation: fadeUp 0.7s ease 0.5s both;
+  }
+
+  .info-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 8px;
+    padding: 22px 20px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+
+  .info-card:hover {
+    border-color: rgba(0,153,255,0.4);
+    transform: translateY(-3px);
+  }
+
+  .info-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+
+  .info-card.blue::before { background: linear-gradient(90deg, transparent, var(--blue), transparent); }
+  .info-card.gold::before { background: linear-gradient(90deg, transparent, var(--gold), transparent); }
+  .info-card.green::before { background: linear-gradient(90deg, transparent, var(--green), transparent); }
+  .info-card.red::before { background: linear-gradient(90deg, transparent, var(--red), transparent); }
+
+  .info-icon {
+    font-size: 28px;
+    margin-bottom: 10px;
+    display: block;
+  }
+
+  .info-label {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 11px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.4);
+    margin-bottom: 4px;
+  }
+
+  .info-value {
+    font-family: 'Russo One', sans-serif;
+    font-size: 18px;
+    color: var(--white);
+    line-height: 1.3;
+  }
+
+  /* === ROUNDS SECTION === */
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 36px;
+    letter-spacing: 4px;
+    color: var(--white);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    animation: fadeUp 0.7s ease 0.6s both;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.2), transparent);
+  }
+
+  .rounds {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 30px;
+    animation: fadeUp 0.7s ease 0.65s both;
+  }
+
+  .round-item {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255,255,255,0.025);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 14px 20px;
+    transition: background 0.3s, border-color 0.3s;
+  }
+
+  .round-item:hover {
+    background: rgba(0,153,255,0.06);
+    border-color: rgba(0,153,255,0.25);
+  }
+
+  .round-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 38px;
+    line-height: 1;
+    color: var(--blue);
+    min-width: 44px;
+    text-align: center;
+  }
+
+  .round-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--white);
+    letter-spacing: 1px;
+  }
+
+  .round-desc {
+    font-size: 13px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 2px;
+  }
+
+  .round-badge {
+    margin-left: auto;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 2px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .badge-open { background: rgba(0,255,135,0.12); color: var(--green); border: 1px solid rgba(0,255,135,0.3); }
+  .badge-qual { background: rgba(0,153,255,0.12); color: var(--blue); border: 1px solid rgba(0,153,255,0.3); }
+  .badge-final { background: rgba(255,165,0,0.12); color: var(--gold); border: 1px solid rgba(255,165,0,0.3); }
+  .badge-world { background: rgba(255,48,48,0.12); color: var(--red); border: 1px solid rgba(255,48,48,0.3); }
+
+  /* === PRIZES === */
+  .prizes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+    margin-bottom: 30px;
+    animation: fadeUp 0.7s ease 0.7s both;
+  }
+
+  .prize-card {
+    border-radius: 10px;
+    padding: 24px 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .prize-card.first {
+    background: linear-gradient(160deg, #1a1200, #2a1e00);
+    border: 1.5px solid var(--gold);
+    box-shadow: 0 0 30px rgba(255,215,0,0.15);
+  }
+
+  .prize-card.second {
+    background: linear-gradient(160deg, #0d1520, #12203a);
+    border: 1px solid rgba(180,200,220,0.4);
+  }
+
+  .prize-card.third {
+    background: linear-gradient(160deg, #120a00, #1e1200);
+    border: 1px solid rgba(180,100,50,0.4);
+  }
+
+  .prize-medal {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 8px;
+  }
+
+  .prize-place {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 4px;
+  }
+
+  .prize-amount {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 32px;
+    color: var(--gold);
+    line-height: 1;
+  }
+
+  .prize-card.second .prize-amount { color: #C0D8F0; }
+  .prize-card.third .prize-amount { color: #C4843C; }
+
+  .prize-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.4);
+    margin-top: 4px;
+  }
+
+  /* === RULES === */
+  .rules-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 30px;
+    animation: fadeUp 0.7s ease 0.75s both;
+  }
+
+  .rule-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    padding: 14px 16px;
+  }
+
+  .rule-icon {
+    font-size: 20px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .rule-text {
+    font-size: 13px;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.5;
+  }
+
+  .rule-text strong {
+    display: block;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    color: var(--white);
+    letter-spacing: 0.5px;
+    margin-bottom: 2px;
+  }
+
+  /* === CTA === */
+  .cta-section {
+    background: linear-gradient(135deg, rgba(0,153,255,0.08), rgba(255,215,0,0.05));
+    border: 1px solid rgba(0,153,255,0.2);
+    border-radius: 12px;
+    padding: 32px 24px;
+    text-align: center;
+    animation: fadeUp 0.7s ease 0.8s both;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .cta-section::before {
+    content: '⚽';
+    position: absolute;
+    font-size: 200px;
+    opacity: 0.03;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  .cta-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 42px;
+    letter-spacing: 4px;
+    color: var(--white);
+    margin-bottom: 8px;
+  }
+
+  .cta-sub {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 15px;
+    letter-spacing: 2px;
+    color: rgba(255,255,255,0.5);
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+
+  .cta-btn {
+    display: inline-block;
+    background: linear-gradient(90deg, var(--gold2), var(--gold));
+    color: var(--dark);
+    font-family: 'Russo One', sans-serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    padding: 16px 48px;
+    border-radius: 4px;
+    text-decoration: none;
+    text-transform: uppercase;
+    cursor: pointer;
+    border: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(255,165,0,0.3);
+  }
+
+  .cta-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 30px rgba(255,165,0,0.5);
+  }
+
+  .cta-contact {
+    margin-top: 20px;
+    font-size: 13px;
+    color: rgba(255,255,255,0.4);
+    letter-spacing: 1px;
+  }
+
+  /* === FOOTER === */
+  .footer {
+    margin-top: 40px;
+    text-align: center;
+    font-size: 12px;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    animation: fadeUp 0.7s ease 0.9s both;
+  }
+
+  .footer span {
+    color: var(--gold);
+  }
+
+  /* === DIVIDER === */
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+    margin: 24px 0;
+  }
+
+  /* === LIVE TAG === */
+  .live-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(255,48,48,0.15);
+    border: 1px solid rgba(255,48,48,0.4);
+    border-radius: 20px;
+    padding: 4px 14px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--red);
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+
+  @media (max-width: 600px) {
+    .prizes { grid-template-columns: 1fr; }
+    .rules-grid { grid-template-columns: 1fr; }
+    .info-grid { grid-template-columns: 1fr 1fr; }
+    .hero { padding: 30px 16px 28px; }
+    .admission-box { padding: 18px 30px; }
+    .admission-price { font-size: 56px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Background layers -->
+<div class="bg-layer"></div>
+<div class="bg-grid"></div>
+<div class="particles" id="particles"></div>
+
+<div class="wrapper">
+
+  <!-- Top stripe -->
+  <div class="top-stripe">
+    <span><span class="dot"></span>Événement Officiel</span>
+    <span>eFootball™ Championship</span>
+    <span>2026 Saison</span>
+  </div>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-year">2026</div>
+    <div class="hero-badge">⚡ Tournoi Officiel ⚡</div>
+    <div class="hero-title">CHAMPIONNAT<br>eFOOTBALL</div>
+    <div class="hero-sub">™ Tournament</div>
+    <div class="hero-tagline">Le plus grand tournoi de football virtuel — Rejoins la compétition !</div>
+  </div>
+
+  <!-- Admission -->
+  <div class="admission-wrap">
+    <div class="admission-box">
+      <div class="admission-label">Droit d'entrée</div>
+      <div class="admission-price">100</div>
+      <div class="admission-currency">Gourdes Haïtiennes</div>
+      <div class="admission-note">Paiement unique · Inscription obligatoire</div>
+    </div>
+  </div>
+
+  <!-- Info grid -->
+  <div class="info-grid">
+    <div class="info-card blue">
+      <span class="info-icon">🎮</span>
+      <div class="info-label">Format</div>
+      <div class="info-value">1 vs 1 PvP<br>Dream Team</div>
+    </div>
+    <div class="info-card gold">
+      <span class="info-icon">📱</span>
+      <div class="info-label">Plateforme</div>
+      <div class="info-value">Mobile &<br>Console</div>
+    </div>
+    <div class="info-card green">
+      <span class="info-icon">🏟️</span>
+      <div class="info-label">Participants</div>
+      <div class="info-value">Places<br>Limitées</div>
+    </div>
+    <div class="info-card red">
+      <span class="info-icon">🏆</span>
+      <div class="info-label">Style</div>
+      <div class="info-value">Élimination<br>Directe</div>
+    </div>
+  </div>
+
+  <!-- Rounds -->
+  <div class="section-title">Structure du Tournoi</div>
+
+  <div class="rounds">
+    <div class="round-item">
+      <div class="round-num">1</div>
+      <div>
+        <div class="round-name">Phase de Groupe — Round 1</div>
+        <div class="round-desc">Inscris-toi & affronte les participants. Tous les joueurs qualifiés passent au Round 2.</div>
+      </div>
+      <div class="round-badge badge-open">Ouvert</div>
+    </div>
+    <div class="round-item">
+      <div class="round-num">2</div>
+      <div>
+        <div class="round-name">Quarts de Finale — Round 2</div>
+        <div class="round-desc">Les meilleurs joueurs s'affrontent. Seuls les 8 premiers avancent.</div>
+      </div>
+      <div class="round-badge badge-qual">Qualif.</div>
+    </div>
+    <div class="round-item">
+      <div class="round-num">3</div>
+      <div>
+        <div class="round-name">Demi-Finales — Round 3</div>
+        <div class="round-desc">Niveau élite. Les 4 meilleurs se disputent les places en finale.</div>
+      </div>
+      <div class="round-badge badge-final">Finale</div>
+    </div>
+    <div class="round-item">
+      <div class="round-num">🏆</div>
+      <div>
+        <div class="round-name">Grande Finale</div>
+        <div class="round-desc">Le match ultime. Qui sera le champion N°1 ?</div>
+      </div>
+      <div class="round-badge badge-world">Grand Prix</div>
+    </div>
+  </div>
+
+  <!-- Prizes -->
+  <div class="section-title">Récompenses</div>
+
+  <div class="prizes">
+    <div class="prize-card second">
+      <span class="prize-medal">🥈</span>
+      <div class="prize-place">2ème Place</div>
+      <div class="prize-amount">Prix</div>
+      <div class="prize-label">+ Trophée Argent</div>
+    </div>
+    <div class="prize-card first">
+      <span class="prize-medal">🥇</span>
+      <div class="prize-place">Champion</div>
+      <div class="prize-amount">Grand Prix</div>
+      <div class="prize-label">+ Trophée Or + Gloire</div>
+    </div>
+    <div class="prize-card third">
+      <span class="prize-medal">🥉</span>
+      <div class="prize-place">3ème Place</div>
+      <div class="prize-amount">Prix</div>
+      <div class="prize-label">+ Trophée Bronze</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- Rules -->
+  <div class="section-title">Règlement</div>
+
+  <div class="rules-grid">
+    <div class="rule-item">
+      <span class="rule-icon">📋</span>
+      <div class="rule-text">
+        <strong>Inscription Obligatoire</strong>
+        Paye 100 Gdes & enregistre ton nom avant le début du tournoi.
+      </div>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon">⚽</span>
+      <div class="rule-text">
+        <strong>Dream Team Libre</strong>
+        Utilise ton équipe personnalisée. Pas de restriction de club.
+      </div>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon">⏱️</span>
+      <div class="rule-text">
+        <strong>Ponctualité</strong>
+        Sois présent à l'heure fixée. Absence = disqualification.
+      </div>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon">🤝</span>
+      <div class="rule-text">
+        <strong>Fair-Play</strong>
+        Respect des adversaires exigé. Toute triche = élimination immédiate.
+      </div>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon">📸</span>
+      <div class="rule-text">
+        <strong>Capture d'Écran</strong>
+        Chaque résultat doit être confirmé par screenshot du score final.
+      </div>
+    </div>
+    <div class="rule-item">
+      <span class="rule-icon">🔄</span>
+      <div class="rule-text">
+        <strong>Pas de Remboursement</strong>
+        La mise d'entrée de 100 Gdes est non-remboursable après inscription.
+      </div>
+    </div>
+  </div>
+
+  <!-- CTA -->
+  <div class="cta-section">
+    <div class="live-tag"><span class="dot"></span> Inscription Ouverte</div>
+    <div class="cta-title">Tu es prêt à dominer ?</div>
+    <div class="cta-sub">Rejoins le championnat & prouve que tu es le meilleur</div>
+    <button class="cta-btn" onclick="alert('Contacte l\'organisateur pour t\'inscrire !')">
+      S'inscrire Maintenant — 100 Gdes
+    </button>
+    <div class="cta-contact">
+      📲 Contacte l'organisateur pour confirmer ton inscription
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <p>Organisé avec passion · <span>eFootball™ Championship</span> · Gonaïves, Haïti</p>
+    <p style="margin-top:6px;">Konami eFootball™ est une marque déposée · Événement communautaire indépendant</p>
+  </div>
+
+</div>
+
+<script>
+// Generate floating particles
+const container = document.getElementById('particles');
+const colors = ['#FFD700','#0099FF','#00FF87','#FF3030','#FFA500'];
+for (let i = 0; i < 30; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  const size = Math.random() * 4 + 2;
+  p.style.cssText = `
+    left: ${Math.random()*100}%;
+    width: ${size}px;
+    height: ${size}px;
+    background: ${colors[Math.floor(Math.random()*colors.length)]};
+    animation-duration: ${Math.random()*15+10}s;
+    animation-delay: ${Math.random()*10}s;
+    box-shadow: 0 0 ${size*2}px currentColor;
+  `;
+  container.appendChild(p);
+}
+</script>
+</body>
+</html>
